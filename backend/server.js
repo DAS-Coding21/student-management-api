@@ -1,10 +1,20 @@
 const express = require('express');
 const app = express();
 const studentRouter = require('./Routes/studentRoute');
+const initializeDB = require('./config/database');
 app.use(express.json());
 
-const initializeServer = async (req, res) => {
+// Updating function name
+const initializeDBAndServer = async (req, res) => {
     try {
+
+        const db = await initializeDB();
+
+        // Middleware to attach database connection to each request
+        app.use((req, res, next) =>{
+            req.db = db;
+            next();
+        });
 
         app.use('/students', studentRouter);
 
@@ -22,4 +32,4 @@ const initializeServer = async (req, res) => {
     }
 }
 
-initializeServer()
+initializeDBAndServer()
